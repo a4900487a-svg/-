@@ -288,6 +288,22 @@ a.doc-link:hover { background: rgba(255,255,255,.15); }
 .nav-map-divider-line { flex: 1; height: 1px; background: var(--pj-divider); }
 .nav-map-divider-text { font-family: var(--f-display); font-weight: 400; font-size: 22px; white-space: nowrap; }
 
+/* ===== 學長姐檔案 ===== */
+.senior-view { padding: 20px 32px 56px; }
+.senior-view h3 { font-family: var(--f-display); font-weight: 400; font-size: 28px; line-height: 1.35; margin-bottom: 6px; }
+.senior-intro { color: var(--pj-muted); max-width: 40em; }
+.senior-note { margin: 16px 0 22px; padding: 14px 18px; background: var(--pj-surface-soft); border-left: 4px solid var(--pj-primary); border-radius: 8px; max-width: 46em; }
+.senior-step { margin-bottom: 20px; }
+.senior-step h4 { font-family: var(--f-display); font-weight: 400; font-size: 19px; color: var(--pj-primary-dark); margin-bottom: 8px; }
+.senior-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.senior-hint { color: var(--pj-muted); margin-bottom: 10px; }
+.senior-list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 14px; }
+.senior-card { background: var(--pj-surface); border: 1px solid var(--pj-divider); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; }
+.senior-card h5 { font-family: var(--f-display); font-weight: 400; font-size: 19px; line-height: 1.45; overflow-wrap: anywhere; }
+.senior-card p { font-family: var(--f-display); font-size: 15px; color: var(--pj-muted); overflow-wrap: anywhere; }
+.senior-card .btn-outline { margin-top: auto; min-height: 44px; padding: 6px 18px; }
+.senior-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
 /* ===== 手機與平板 ===== */
 .sidebar-overlay { display: none; position: fixed; inset: 0; z-index: 49; background: rgba(0,0,0,.5); }
 @media (max-width: 1100px) and (min-width: 769px) { .topbar-title { font-size: 18px; } .topbar { padding: 14px 20px; } }
@@ -312,6 +328,7 @@ a.doc-link:hover { background: rgba(255,255,255,.15); }
   .list-meta { justify-content: flex-start; }
   .list-date { margin-left: 0; }
   .site-footer { padding: 20px 16px 28px; }
+  .senior-view { padding: 16px 16px 48px; }
   .modal-inner { padding: 24px 20px; }
 }
 @media (max-width: 480px) {
@@ -422,6 +439,23 @@ a.doc-link:hover { background: rgba(255,255,255,.15); }
       </div>
     </div>
 
+    <!-- 參考資訊區：學長姐檔案＋試算表設定的子項目（都沒有資料時自動隱藏） -->
+    <div class="nav-section" id="sec-senior" hidden>
+      <h3>
+        <button type="button" class="nav-section-header" data-section="senior"
+                aria-expanded="false" aria-controls="seniorDropdown">
+          <span class="nav-section-label">
+            <span class="nav-icon" aria-hidden="true">📂</span>參考資訊區
+          </span>
+          <span class="chevron" aria-hidden="true">▶</span>
+        </button>
+      </h3>
+      <div class="nav-dropdown" id="seniorDropdown">
+        <div id="seniorList"></div>
+        <div id="refMenuList"></div>
+      </div>
+    </div>
+
     <!-- 輔導處資源 -->
     <div class="nav-section" id="sec-guidance">
       <h3>
@@ -499,7 +533,7 @@ a.doc-link:hover { background: rgba(255,255,255,.15); }
   <h2 class="visually-hidden">公告查詢</h2>
 
   <!-- FILTER CHIPS -->
-  <div class="filter-bar" role="group" aria-label="依標籤篩選公告">
+  <div class="filter-bar" id="filterBar" role="group" aria-label="依標籤篩選公告">
     <button type="button" class="chip" data-tag="全部" aria-pressed="true">全部</button>
     <button type="button" class="chip" data-tag="最新" aria-pressed="false"><span aria-hidden="true">🆕</span> 最新</button>
     <button type="button" class="chip" data-tag="重要" aria-pressed="false"><span aria-hidden="true">🔥</span> 重要</button>
@@ -637,6 +671,23 @@ a.doc-link:hover { background: rgba(255,255,255,.15); }
     </div>
   </div>
 
+  <!-- 學長姐檔案 -->
+  <div class="senior-view" id="seniorView" hidden>
+    <h3>學長姐升學檔案</h3>
+    <p class="senior-intro">先選升學管道，再選學群，就能找到學長姐願意分享的準備資料。</p>
+    <p class="senior-note"><strong>請先登入學校 Google 帳號再開啟檔案。</strong>這些是學長姐的心血，請當作參考，不要抄襲、下載或轉傳；你的備審資料，要寫你自己的故事。</p>
+    <div class="senior-step">
+      <h4 id="seniorStep1">第一步：選擇升學管道</h4>
+      <div class="senior-options" id="seniorPathways" role="group" aria-labelledby="seniorStep1"></div>
+    </div>
+    <div class="senior-step" id="seniorStep2Box">
+      <h4 id="seniorStep2">第二步：選擇學群</h4>
+      <div class="senior-options" id="seniorClusters" role="group" aria-labelledby="seniorStep2"></div>
+    </div>
+    <p class="senior-hint" id="seniorCount" aria-live="polite"></p>
+    <ul class="senior-list" id="seniorResults"></ul>
+  </div>
+
     <!-- CONTENT -->
   <div class="content" id="content" aria-busy="true">
     <p class="loading-wrap">
@@ -709,6 +760,8 @@ const MAX_CATS = 3; // 列表與卡片最多顯示幾個分類，其餘以「＋
 
 // ========== 狀態 ==========
 let allData = [];
+let seniorFiles = [];
+let seniorState = { pathway: '', cluster: '' };
 let currentFilter = { type: 'all', value: '' };
 let tagFilter = '全部';
 let viewMode = 'list';
@@ -811,6 +864,9 @@ function clearNavActive() {
   document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
   document.querySelectorAll('.nav-section-header').forEach(h => h.classList.remove('active'));
 }
+
+/** 焦點移到主要內容，並捲回頁面最上方（避免內容被固定的標題列蓋住） */
+function focusMain() { $('main').focus({ preventScroll: true }); window.scrollTo(0, 0); }
 
 function setBreadcrumb(text) { $('breadcrumb-current').textContent = text; }
 
@@ -1007,6 +1063,7 @@ function closeSidebar() { toggleSidebar(false); }
 
 // ========== 導覽動作（導航地圖上的按鈕會呼叫） ==========
 function filterBy(type, value, elem) {
+  leaveSenior();
   const navMap = $('navMap');
   if (navMap) navMap.style.display = 'none';
   currentFilter = { type: type, value: value };
@@ -1016,7 +1073,7 @@ function filterBy(type, value, elem) {
   setChipPressed('全部');
   renderAll();
   closeSidebar();
-  $('main').focus();
+  focusMain();
 }
 
 function setTagFilter(tag) {
@@ -1037,6 +1094,7 @@ function setView(mode, btn) {
 }
 
 function navTo(cat, sidebarSection) {
+  leaveSenior();
   const navMap = $('navMap');
   if (navMap) navMap.style.display = 'none';
   clearNavActive();
@@ -1051,11 +1109,11 @@ function navTo(cat, sidebarSection) {
   });
 
   renderAll();
-  $('main').focus();
-  window.scrollTo(0, 0);
+  focusMain();
 }
 
 function navToSection(sectionId, label) {
+  leaveSenior();
   const navMap = $('navMap');
   if (navMap) navMap.style.display = 'none';
   openSection(sectionId);
@@ -1079,11 +1137,11 @@ function navToSection(sectionId, label) {
   tagFilter = '全部';
   setChipPressed('全部');
   renderAll();
-  $('main').focus();
-  window.scrollTo(0, 0);
+  focusMain();
 }
 
 function goHome() {
+  leaveSenior();
   currentFilter = { type: 'all', value: '' };
   tagFilter = '全部';
   $('searchInput').value = '';
@@ -1107,6 +1165,7 @@ const BUILTIN_SECTIONS = {
   '考試相關': { id: 'exam', list: 'examList' },
   '學群探索與心理測驗': { id: 'psych', list: 'psychMenuList', ownTab: true },
   '大學與學系相關網站': { id: 'school', ownTab: true },
+  '參考資訊區': { id: 'senior', list: 'refMenuList', hasData: () => seniorFiles.length > 0 },
   '輔導處資源': { id: 'guidance', list: 'guidanceList' },
 };
 const SECTION_ALIASES = { '輔導處升學資源': '輔導處資源' }; // 舊名稱也讀得到
@@ -1132,8 +1191,9 @@ function renderMenuSettings(settings) {
     const def = BUILTIN_SECTIONS[name];
     if (def) {
       const sec = $('sec-' + def.id);
-      sec.hidden = items.length === 0 && !def.ownTab;
-      if (def.list && (items.length || !def.ownTab)) buildMenuItems(items, def.list);
+      const extraData = def.ownTab || (def.hasData && def.hasData());
+      sec.hidden = items.length === 0 && !extraData;
+      if (def.list) { if (items.length || !extraData) buildMenuItems(items, def.list); else clear($(def.list)); }
       nav.appendChild(sec);
     } else if (items.length) {
       nav.appendChild(buildExtraSection(name, items, ++extra));
@@ -1276,14 +1336,15 @@ function loadFromAppsScript(url) {
 
 function parseSheetResponse(data) {
   if (Array.isArray(data)) {
-    return { announcements: data, docs: [], links: [], psychLinks: [], menuSettings: [] };
+    return { announcements: data, docs: [], links: [], psychLinks: [], menuSettings: [], seniorFiles: [] };
   }
   return {
     announcements: data.announcements || [],
     docs: data.docs || [],
     links: data.links || [],
     psychLinks: data.psychLinks || [],
-    menuSettings: data.menuSettings || []
+    menuSettings: data.menuSettings || [],
+    seniorFiles: data.seniorFiles || []
   };
 }
 
@@ -1305,6 +1366,103 @@ function showLastUpdated() {
   const node = $('lastUpdated');
   node.hidden = dates.length === 0;
   if (dates.length) node.textContent = '公告最後更新日期：' + dates[dates.length - 1];
+}
+
+// ========== 學長姐檔案 ==========
+const CLUSTERS = ['資訊學群','工程學群','數理化學群','醫藥衛生學群','生命科學學群','生物資源學群','地球環境學群','建築設計學群','藝術學群','社會心理學群','大眾傳播學群','外語學群','文史哲學群','教育學群','法政學群','管理學群','財經學群','遊憩運動學群'];
+
+/** 去除重複並依指定順序排列；不在清單內的排後面 */
+function uniqueInOrder(values, order) {
+  const rank = v => { const i = order.indexOf(v); return i < 0 ? order.length : i; };
+  return Array.from(new Set(values)).sort((a, b) => rank(a) - rank(b));
+}
+const seniorPathways = () => uniqueInOrder(seniorFiles.flatMap(d => splitList(d['升學管道'])), ['特殊選才', '個人申請']);
+
+/** 有已公開的檔案時，在「參考資訊區」最上方顯示「學長姐檔案」 */
+function renderSeniorMenu() {
+  const box = $('seniorList');
+  clear(box);
+  if (seniorFiles.length === 0) return;
+  const btn = el('button', 'nav-item');
+  btn.type = 'button';
+  btn.id = 'seniorMenuBtn';
+  const dot = el('span', 'nav-item-dot');
+  dot.setAttribute('aria-hidden', 'true');
+  btn.appendChild(dot);
+  btn.appendChild(document.createTextNode('學長姐檔案'));
+  btn.addEventListener('click', openSenior);
+  box.appendChild(btn);
+}
+
+function openSenior() {
+  $('navMap').style.display = 'none';
+  ['filterBar', 'content'].forEach(id => { $(id).hidden = true; });
+  $('seniorView').hidden = false;
+  $('searchInput').value = '';
+  setBreadcrumb('學長姐檔案');
+  setActiveItem($('seniorMenuBtn'));
+  selectSenior('', '');
+  closeSidebar();
+  focusMain();
+}
+
+/** 離開學長姐檔案，回到公告畫面 */
+function leaveSenior() {
+  $('seniorView').hidden = true;
+  ['filterBar', 'content'].forEach(id => { $(id).hidden = false; });
+}
+
+function selectSenior(pathway, cluster) {
+  seniorState = { pathway: pathway, cluster: cluster };
+  fillOptions($('seniorPathways'), seniorPathways(), pathway, v => selectSenior(v, ''));
+  const inPathway = seniorFiles.filter(d => splitList(d['升學管道']).includes(pathway));
+  const names = uniqueInOrder(inPathway.flatMap(d => splitList(d['學群'])), CLUSTERS);
+  const counts = {};
+  names.forEach(n => { counts[n] = inPathway.filter(d => splitList(d['學群']).includes(n)).length; });
+  fillOptions($('seniorClusters'), names, cluster, v => selectSenior(pathway, v), counts);
+
+  const results = $('seniorResults');
+  clear(results);
+  $('seniorStep2Box').hidden = !pathway;
+  if (!cluster) {
+    $('seniorCount').textContent = pathway ? '請選擇一個學群，檔案會列在這裡。' : '請先選擇升學管道。';
+    return;
+  }
+  const files = inPathway.filter(d => splitList(d['學群']).includes(cluster));
+  $('seniorCount').textContent = pathway + '・' + cluster + '：共 ' + files.length + ' 份檔案';
+  files.forEach(d => results.appendChild(buildSeniorCard(d)));
+}
+
+function fillOptions(box, names, selected, onPick, counts) {
+  const refocus = box.contains(document.activeElement);
+  clear(box);
+  names.forEach(name => {
+    const btn = el('button', 'chip', counts ? name + '（' + counts[name] + '）' : name);
+    btn.type = 'button';
+    btn.setAttribute('aria-pressed', name === selected ? 'true' : 'false');
+    btn.addEventListener('click', () => onPick(name));
+    box.appendChild(btn);
+    if (refocus && name === selected) btn.focus();
+  });
+}
+
+function buildSeniorCard(d) {
+  const li = el('li', 'senior-card');
+  const tags = el('div', 'senior-tags');
+  splitList(d['學群']).forEach(n => tags.appendChild(el('span', 'list-tag tag-new', n)));
+  li.appendChild(tags);
+  const title = String(d['錄取校系'] || '').trim() || splitList(d['學群'])[0] + '（校系不公開）';
+  li.appendChild(el('h5', null, title));
+  if (d['檔案說明']) li.appendChild(el('p', null, d['檔案說明']));
+  const url = safeUrl(d['檔案連結']);
+  if (url) {
+    const a = el('a', 'btn-outline', '開啟檔案');
+    a.href = url; a.target = '_blank'; a.rel = 'noopener';
+    a.appendChild(el('span', 'visually-hidden', '：' + title));
+    a.appendChild(newWindowHint());
+    li.appendChild(a);
+  }
+  return li;
 }
 
 function showLoadError() {
@@ -1344,6 +1502,8 @@ async function init() {
     renderDocs(data.docs);
     renderNavLinks('schoolLinkList', data.links);
     renderNavLinks('psychLinkList', data.psychLinks);
+    seniorFiles = data.seniorFiles.filter(d => safeUrl(d['檔案連結']) && d['升學管道'] && d['學群']);
+    renderSeniorMenu();
     renderMenuSettings(data.menuSettings);
     showLastUpdated();
     if (allData.length === 0) {
@@ -1385,7 +1545,15 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.addEventListener('click', () => setView(btn.dataset.view, btn));
   });
 
-  $('searchInput').addEventListener('input', renderAll);
+  $('searchInput').addEventListener('input', () => {
+    if (!$('seniorView').hidden) { // 在學長姐檔案頁搜尋時，改為搜尋全部公告
+      const q = $('searchInput').value;
+      goHome();
+      $('searchInput').value = q;
+      $('navMap').style.display = 'none';
+    }
+    renderAll();
+  });
 
   $('modalCloseBtn').addEventListener('click', closeModal);
   $('modalCloseBtn2').addEventListener('click', closeModal);
